@@ -4,7 +4,7 @@ import { Boxes, Coffee, FolderOpen, Sparkles, Trash2, Trophy } from "lucide-reac
 import { useDiagram } from "@/store/diagramStore";
 import { PROBLEMS } from "@/data/problems";
 
-export function TopBar({ onOpenProblems, onScore }: { onOpenProblems: () => void; onScore: () => void }) {
+export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems: () => void; onScore: () => void; onSupport: () => void }) {
   const loadProblem = useDiagram((s) => s.loadProblem);
   const clear = useDiagram((s) => s.clear);
   const practice = useDiagram((s) => s.practice);
@@ -55,14 +55,12 @@ export function TopBar({ onOpenProblems, onScore }: { onOpenProblems: () => void
         </button>
       ) : null}
 
-      <a
-        href="https://www.buymeacoffee.com/techvijayforyou"
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        onClick={onSupport}
         className="inline-flex h-8 items-center gap-2 rounded-lg bg-gradient-to-b from-amber-300 to-amber-500 px-3 text-[13px] font-bold text-amber-950 shadow-md shadow-amber-500/30 transition hover:brightness-105"
       >
         <Coffee className="size-4" /> Buy me a coffee
-      </a>
+      </button>
     </header>
   );
 }
