@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
-import { useDiagram } from "@/store/diagramStore";
+import { useDiagram, useActive } from "@/store/diagramStore";
 import { generate } from "@/lib/codegen";
 import type { Lang, CodeGenOptions } from "@/types/model";
 
@@ -24,9 +24,9 @@ const OPTS: { key: keyof CodeGenOptions; label: string }[] = [
 ];
 
 export function CodePanel() {
-  const classes = useDiagram((s) => s.classes);
-  const rels = useDiagram((s) => s.rels);
-  const pkg = useDiagram((s) => s.pkg);
+  const classes = useActive((t) => t.classes);
+  const rels = useActive((t) => t.rels);
+  const pkg = useActive((t) => t.pkg);
   const lang = useDiagram((s) => s.lang);
   const setLang = useDiagram((s) => s.setLang);
   const opts = useDiagram((s) => s.opts);

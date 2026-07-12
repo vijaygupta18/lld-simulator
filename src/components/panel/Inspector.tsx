@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, Trash2, X, ArrowLeftRight } from "lucide-react";
-import { useDiagram } from "@/store/diagramStore";
+import { useDiagram, useActive } from "@/store/diagramStore";
 import type {
   ClassModel,
   Relationship,
@@ -20,8 +20,8 @@ const inputCls =
 
 export function Inspector() {
   const selected = useDiagram((s) => s.selected);
-  const classes = useDiagram((s) => s.classes);
-  const rels = useDiagram((s) => s.rels);
+  const classes = useActive((t) => t.classes);
+  const rels = useActive((t) => t.rels);
 
   if (!selected) {
     return (
@@ -176,7 +176,7 @@ function ClassInspector({ c }: { c: ClassModel }) {
 function RelInspector({ rel }: { rel: Relationship }) {
   const update = useDiagram((s) => s.updateRel);
   const del = useDiagram((s) => s.deleteRel);
-  const classes = useDiagram((s) => s.classes);
+  const classes = useActive((t) => t.classes);
   const a = classes.find((c) => c.id === rel.from);
   const b = classes.find((c) => c.id === rel.to);
   const hasMult = ["composition", "aggregation", "association"].includes(rel.type);

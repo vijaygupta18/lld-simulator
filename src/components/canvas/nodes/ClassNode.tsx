@@ -43,7 +43,7 @@ function methodLine(m: Method) {
   );
 }
 
-const DOT = { width: 9, height: 9, background: "var(--color-cyan-500)", border: "1.5px solid var(--z-950)" };
+const DOT = { width: 15, height: 15, background: "var(--color-cyan-500)", border: "2px solid var(--z-950)" };
 
 export const ClassNode = memo(function ClassNode({ data, selected }: NodeProps) {
   const c = data as unknown as ClassModel;

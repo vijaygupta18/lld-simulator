@@ -122,8 +122,36 @@ const pyMap: Record<string, string> = {
   double: "float", Double: "float", float: "float", boolean: "bool", Boolean: "bool",
   void: "None", char: "str", Object: "object", List: "list", Map: "dict", Set: "set",
 };
+// Split "User, Map<A, B>" on top-level commas only (respecting nested <>).
+function splitGenerics(s: string): string[] {
+  const out: string[] = [];
+  let depth = 0, cur = "";
+  for (const ch of s) {
+    if (ch === "<") depth++;
+    else if (ch === ">") depth--;
+    if (ch === "," && depth === 0) { out.push(cur); cur = ""; } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+const pyBaseMap: Record<string, string> = {
+  List: "list", ArrayList: "list", Collection: "list", Queue: "list", Deque: "list",
+  Set: "set", HashSet: "set", Map: "dict", HashMap: "dict", TreeMap: "dict", Optional: "Optional",
+};
+// Recursively map a (possibly generic) Java type string to Python: List<Book> -> list[Book].
+function pyTypeStr(t: string): string {
+  t = (t || "").trim();
+  if (!t) return "object";
+  const m = t.match(/^(\w+)\s*<(.+)>$/);
+  if (m) {
+    const base = pyBaseMap[m[1]] || pyMap[m[1]] || m[1];
+    const args = splitGenerics(m[2]).map((a) => pyTypeStr(a.trim())).join(", ");
+    return base + "[" + args + "]";
+  }
+  return pyMap[t] || t;
+}
 const pyT = (f: TypeRef): string => {
-  const b = pyMap[f.base] || f.base || "object";
+  const b = pyTypeStr(f.base);
   return f.many ? "list[" + b + "]" : b;
 };
 function pyName(f: GenField): string {
@@ -138,15 +166,19 @@ function pyDefault(f: GenField): string {
   if (t === "str") return '""';
   return "None";
 }
+const PY_KEYWORDS = new Set([
+  "from", "class", "def", "import", "lambda", "global", "nonlocal", "pass", "return", "is", "in",
+  "and", "or", "not", "None", "True", "False", "del", "elif", "else", "except", "finally", "for",
+  "if", "while", "with", "yield", "raise", "try", "assert", "break", "continue", "as", "async", "await",
+]);
+const pySafe = (n: string): string => (PY_KEYWORDS.has(n) ? n + "_" : n);
 function pyParams(raw: string): string {
   if (!raw || !raw.trim()) return "";
   return raw
     .split(",")
     .map((p) => {
       const t = p.trim().split(/\s+/);
-      return t.length >= 2
-        ? t[t.length - 1] + ": " + (pyMap[t.slice(0, -1).join(" ")] || t.slice(0, -1).join(" "))
-        : t[0];
+      return t.length >= 2 ? pySafe(t[t.length - 1]) + ": " + pyTypeStr(t.slice(0, -1).join(" ")) : pySafe(t[0]);
     })
     .join(", ");
 }
@@ -318,17 +350,17 @@ export function generate(d: Diagram, lang: Lang, opts: CodeGenOptions): string {
         ctorLines.push("    }");
       }
     }
-    // getters/setters
+    // getters/setters — skip any that would collide with an explicit method
     const acc: string[] = [];
+    const methodNames = new Set(c.methods.map((m) => m.name));
     if (opts.getters && !isIface && !isEnum && !isRecord)
       for (const f of fields.filter((f) => !f.static)) {
         const T = jType(f),
           G = (T === "boolean" ? "is" : "get") + cap(f.name);
-        acc.push("    public " + T + " " + G + "() {\n        return " + f.name + ";\n    }");
-        if (!f.final)
-          acc.push(
-            "    public void set" + cap(f.name) + "(" + T + " " + f.name + ") {\n        this." + f.name + " = " + f.name + ";\n    }"
-          );
+        if (!methodNames.has(G)) acc.push("    public " + T + " " + G + "() {\n        return " + f.name + ";\n    }");
+        const S = "set" + cap(f.name);
+        if (!f.final && !methodNames.has(S))
+          acc.push("    public void " + S + "(" + T + " " + f.name + ") {\n        this." + f.name + " = " + f.name + ";\n    }");
       }
     // methods
     const methods = c.methods.map((m: Method) => {
@@ -391,12 +423,14 @@ export function generate(d: Diagram, lang: Lang, opts: CodeGenOptions): string {
       const body = c.enumVals.length ? c.enumVals.map((v) => "    " + v + " = auto()").join("\n") : "    pass";
       return "class " + c.name + "(Enum):\n" + body;
     }
-    const bases = parentsOf(c).map((p) => p.target.name);
+    const parentNames = parentsOf(c).map((p) => p.target.name);
+    const gp = c.generics ? c.generics.split(",").map((g) => g.trim().split(/\s+/)[0]).filter(Boolean) : [];
+    const bases = [...parentNames];
+    if (gp.length) bases.push("Generic[" + gp.join(", ") + "]");
     if (c.stereotype === "interface") bases.push("ABC");
-    else if (c.stereotype === "abstract" && !bases.length) bases.push("ABC");
-    const gen = c.generics ? "[" + c.generics.replace(/\s+extends\s+\w+/g, "") + "]" : "";
+    else if (c.stereotype === "abstract" && parentNames.length === 0) bases.push("ABC");
     const deco = c.stereotype === "record" ? "@dataclass\n" : "";
-    const head = deco + "class " + c.name + gen + (bases.length ? "(" + bases.join(", ") + ")" : "") + ":";
+    const head = deco + "class " + c.name + (bases.length ? "(" + bases.join(", ") + ")" : "") + ":";
     const fields = fieldsOf(c).filter((f) => !f.static),
       statics = fieldsOf(c).filter((f) => f.static);
     const body: string[] = [];
@@ -439,7 +473,11 @@ export function generate(d: Diagram, lang: Lang, opts: CodeGenOptions): string {
       heads.push("from abc import ABC, abstractmethod");
     if (d.classes.some((c) => c.stereotype === "enum")) heads.push("from enum import Enum, auto");
     if (d.classes.some((c) => c.stereotype === "record")) heads.push("from dataclasses import dataclass, field");
-    const head = heads.length ? heads.join("\n") + "\n\n\n" : "";
+    if (d.classes.some((c) => c.generics)) heads.push("from typing import Generic, TypeVar");
+    const tvs = new Set<string>();
+    d.classes.forEach((c) => c.generics && c.generics.split(",").forEach((g) => { const n = g.trim().split(/\s+/)[0]; if (n) tvs.add(n); }));
+    const tvDecls = tvs.size ? [...tvs].map((t) => t + ' = TypeVar("' + t + '")').join("\n") + "\n\n\n" : "";
+    const head = (heads.length ? heads.join("\n") + "\n\n\n" : "") + tvDecls;
     return head + d.classes.map(genPyClass).join("\n\n\n");
   };
 

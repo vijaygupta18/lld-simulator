@@ -22,6 +22,7 @@ const RELS: { type: RelType; label: string; glyph: string }[] = [
 
 export function Palette() {
   const addClass = useDiagram((s) => s.addClass);
+  const addSticky = useDiagram((s) => s.addSticky);
   const relTool = useDiagram((s) => s.relTool);
   const setRelTool = useDiagram((s) => s.setRelTool);
 
@@ -62,6 +63,19 @@ export function Palette() {
         <p className="px-1 text-[11px] leading-snug text-zinc-500">
           Pick a type, then drag from one class&rsquo;s edge to another to connect them.
         </p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="text-[10px] font-bold uppercase tracking-[0.09em] text-zinc-500">Annotate</div>
+        <button
+          draggable
+          onDragStart={(e) => e.dataTransfer.setData("application/lld-kind", "sticky")}
+          onClick={() => addSticky(200, 160)}
+          className="flex h-9 cursor-grab items-center gap-2.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-[13px] font-semibold text-zinc-200 transition hover:border-amber-400 active:cursor-grabbing"
+        >
+          <span className="size-2.5 rounded-[3px] bg-amber-400" />
+          Sticky note
+        </button>
       </div>
     </aside>
   );

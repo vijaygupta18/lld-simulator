@@ -2,14 +2,14 @@
 
 import { useMemo } from "react";
 import { ModalShell } from "./ModalShell";
-import { useDiagram } from "@/store/diagramStore";
+import { useDiagram, useActive } from "@/store/diagramStore";
 import { scoreSolution } from "@/scoring/scorer";
 
 export function ScoreReport({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const classes = useDiagram((s) => s.classes);
-  const rels = useDiagram((s) => s.rels);
-  const pkg = useDiagram((s) => s.pkg);
-  const practice = useDiagram((s) => s.practice);
+  const classes = useActive((t) => t.classes);
+  const rels = useActive((t) => t.rels);
+  const pkg = useActive((t) => t.pkg);
+  const practice = useActive((t) => t.practice);
   const reveal = useDiagram((s) => s.revealReference);
 
   const result = useMemo(() => {

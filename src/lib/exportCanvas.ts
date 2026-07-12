@@ -1,0 +1,114 @@
+import { toPng, toSvg } from "html-to-image";
+import { getNodesBounds, getViewportForBounds, type ReactFlowInstance } from "@xyflow/react";
+import { getActiveTab } from "@/store/diagramStore";
+import type { ClassModel, Relationship } from "@/types/model";
+
+const BG = "#18181b"; // zinc-900 — the app is dark
+const PAD = 56;
+const PIXEL_RATIO = 2;
+
+let rfi: ReactFlowInstance | null = null;
+export const setFlowInstance = (i: ReactFlowInstance) => {
+  rfi = i;
+};
+
+function triggerDownload(dataUrl: string, filename: string) {
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function slug(): string {
+  const t = getActiveTab();
+  return (t.problemTitle || t.label || "diagram").replace(/\s+/g, "-").replace(/[^\w-]/g, "").toLowerCase() || "diagram";
+}
+
+function viewportEl(): HTMLElement | null {
+  return document.querySelector<HTMLElement>(".react-flow__viewport");
+}
+
+async function renderImage(kind: "png" | "svg"): Promise<string | null> {
+  const el = viewportEl();
+  if (!el || !rfi) return null;
+  const nodes = rfi.getNodes();
+  if (!nodes.length) return null;
+  const bounds = getNodesBounds(nodes);
+  const imageWidth = Math.ceil(bounds.width) + PAD * 2;
+  const imageHeight = Math.ceil(bounds.height) + PAD * 2;
+  const vp = getViewportForBounds(bounds, imageWidth, imageHeight, 0.2, 4, 0.05);
+  const opts = {
+    backgroundColor: BG,
+    width: imageWidth,
+    height: imageHeight,
+    pixelRatio: PIXEL_RATIO,
+    style: {
+      width: `${imageWidth}px`,
+      height: `${imageHeight}px`,
+      transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})`,
+    },
+  };
+  return kind === "png" ? toPng(el, opts) : toSvg(el, opts);
+}
+
+export async function exportPng(): Promise<boolean> {
+  const url = await renderImage("png");
+  if (!url) return false;
+  triggerDownload(url, `${slug()}.png`);
+  return true;
+}
+
+export async function exportSvg(): Promise<boolean> {
+  const url = await renderImage("svg");
+  if (!url) return false;
+  triggerDownload(url, `${slug()}.svg`);
+  return true;
+}
+
+export interface DiagramFile {
+  schemaVersion: 1;
+  app: "classforge";
+  label?: string;
+  problemTitle: string;
+  pkg: string;
+  classes: ClassModel[];
+  rels: Relationship[];
+}
+
+export function exportJson(): void {
+  const t = getActiveTab();
+  const file: DiagramFile = {
+    schemaVersion: 1,
+    app: "classforge",
+    label: t.label,
+    problemTitle: t.problemTitle,
+    pkg: t.pkg,
+    classes: t.classes,
+    rels: t.rels,
+  };
+  const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  triggerDownload(url, `${slug()}.classforge.json`);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export interface ImportResult {
+  ok: boolean;
+  error?: string;
+  data?: { classes: ClassModel[]; rels: Relationship[]; pkg: string; problemTitle: string; label?: string };
+}
+
+export async function readImport(file: File): Promise<ImportResult> {
+  try {
+    const j = JSON.parse(await file.text());
+    if (!Array.isArray(j.classes) || !Array.isArray(j.rels)) return { ok: false, error: "Not a valid ClassForge diagram file." };
+    return {
+      ok: true,
+      data: { classes: j.classes, rels: j.rels, pkg: j.pkg ?? "", problemTitle: j.problemTitle ?? "", label: j.label },
+    };
+  } catch {
+    return { ok: false, error: "Could not parse the file as JSON." };
+  }
+}

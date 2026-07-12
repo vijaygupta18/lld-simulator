@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useDiagram } from "@/store/diagramStore";
+import { useDiagram, useActive } from "@/store/diagramStore";
 
 export function PracticeBar() {
-  const practice = useDiagram((s) => s.practice);
+  const practice = useActive((t) => t.practice);
   const exit = useDiagram((s) => s.exitPractice);
+  const reveal = useDiagram((s) => s.revealReference);
   const [briefOpen, setBriefOpen] = useState(false);
 
   if (!practice) return null;
@@ -20,6 +21,9 @@ export function PracticeBar() {
         </div>
         <button onClick={() => setBriefOpen(true)} className="h-7 shrink-0 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 text-[12px] font-medium text-zinc-200 hover:bg-zinc-800">
           Brief
+        </button>
+        <button onClick={reveal} title="Open the reference solution in a new tab" className="h-7 shrink-0 rounded-md border border-cyan-700 bg-cyan-600/15 px-2.5 text-[12px] font-semibold text-cyan-300 hover:bg-cyan-600/25">
+          Reveal reference
         </button>
         <button onClick={exit} className="h-7 shrink-0 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 text-[12px] font-medium text-zinc-200 hover:bg-zinc-800">
           Exit
