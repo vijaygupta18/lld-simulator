@@ -43,7 +43,7 @@ function methodLine(m: Method) {
   );
 }
 
-const HANDLE_STYLE = { width: 9, height: 9, background: "var(--color-cyan-500)", border: "1.5px solid var(--z-950)" };
+const DOT = { width: 9, height: 9, background: "var(--color-cyan-500)", border: "1.5px solid var(--z-950)" };
 
 export const ClassNode = memo(function ClassNode({ data, selected }: NodeProps) {
   const c = data as unknown as ClassModel;
@@ -54,10 +54,8 @@ export const ClassNode = memo(function ClassNode({ data, selected }: NodeProps) 
         selected ? "border-cyan-500 ring-2 ring-cyan-500/30" : "border-zinc-700 hover:border-zinc-600"
       }`}
     >
-      <Handle type="source" position={Position.Top} id="t" style={HANDLE_STYLE} />
-      <Handle type="source" position={Position.Right} id="r" style={HANDLE_STYLE} />
-      <Handle type="source" position={Position.Bottom} id="b" style={HANDLE_STYLE} />
-      <Handle type="source" position={Position.Left} id="l" style={HANDLE_STYLE} />
+      <Handle type="target" position={Position.Left} style={DOT} />
+      <Handle type="source" position={Position.Right} style={DOT} />
 
       <div className="border-b border-zinc-700/70 bg-zinc-800/60 px-3 py-2 text-center">
         {stereo ? <div className={`text-[10px] font-semibold ${KIND_COLOR[c.stereotype]}`}>{stereo}</div> : null}

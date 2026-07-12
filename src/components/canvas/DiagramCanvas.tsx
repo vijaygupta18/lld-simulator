@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import {
   ReactFlow,
   Background,
@@ -9,10 +9,10 @@ import {
   ConnectionMode,
   ReactFlowProvider,
   useReactFlow,
+  useNodesState,
+  useEdgesState,
   type Node,
   type Edge,
-  type NodeChange,
-  type EdgeChange,
   type Connection,
   type NodeTypes,
   type EdgeTypes,
@@ -21,13 +21,16 @@ import "@xyflow/react/dist/style.css";
 import { ClassNode } from "./nodes/ClassNode";
 import { RelEdge } from "./edges/RelEdge";
 import { useDiagram } from "@/store/diagramStore";
-import type { Stereotype } from "@/types/model";
+import type { Stereotype, ClassModel, Relationship } from "@/types/model";
 
 const nodeTypes: NodeTypes = { classNode: ClassNode };
 const edgeTypes: EdgeTypes = { relEdge: RelEdge };
 
+function toData(c: ClassModel): Record<string, unknown> {
+  return c as unknown as Record<string, unknown>;
+}
+
 function Flow() {
-  const wrapRef = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
   const classes = useDiagram((s) => s.classes);
   const rels = useDiagram((s) => s.rels);
@@ -40,47 +43,40 @@ function Flow() {
   const addClass = useDiagram((s) => s.addClass);
   const select = useDiagram((s) => s.select);
 
-  const nodes: Node[] = useMemo(
-    () =>
-      classes.map((c) => ({
-        id: c.id,
-        type: "classNode",
-        position: { x: c.x, y: c.y },
-        data: c as unknown as Record<string, unknown>,
-        selected: selected?.kind === "class" && selected.id === c.id,
-      })),
-    [classes, selected]
-  );
+  const [rfNodes, setRfNodes, onNodesChange] = useNodesState<Node>([]);
+  const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState<Edge>([]);
 
-  const edges: Edge[] = useMemo(
-    () =>
-      rels.map((r) => ({
+  // Reconcile store -> React Flow. Preserve React Flow's measured size and live
+  // position on existing nodes; add/remove/refresh data for the rest.
+  useEffect(() => {
+    setRfNodes((prev) => {
+      const byId = new Map(prev.map((n) => [n.id, n]));
+      return classes.map((c) => {
+        const ex = byId.get(c.id);
+        if (ex) return { ...ex, data: toData(c), selected: selected?.kind === "class" && selected.id === c.id };
+        return {
+          id: c.id,
+          type: "classNode",
+          position: { x: c.x, y: c.y },
+          data: toData(c),
+          selected: selected?.kind === "class" && selected.id === c.id,
+        } as Node;
+      });
+    });
+  }, [classes, selected, setRfNodes]);
+
+  useEffect(() => {
+    setRfEdges(
+      rels.map((r: Relationship) => ({
         id: r.id,
         source: r.from,
         target: r.to,
         type: "relEdge",
         data: { rel: r },
         selected: selected?.kind === "rel" && selected.id === r.id,
-      })),
-    [rels, selected]
-  );
-
-  const onNodesChange = useCallback(
-    (changes: NodeChange[]) => {
-      for (const ch of changes) {
-        if (ch.type === "position" && ch.position) moveClass(ch.id, ch.position.x, ch.position.y);
-        else if (ch.type === "remove") deleteClass(ch.id);
-      }
-    },
-    [moveClass, deleteClass]
-  );
-
-  const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) => {
-      for (const ch of changes) if (ch.type === "remove") deleteRel(ch.id);
-    },
-    [deleteRel]
-  );
+      }))
+    );
+  }, [rels, selected, setRfEdges]);
 
   const onConnect = useCallback(
     (c: Connection) => {
@@ -101,25 +97,27 @@ function Flow() {
   );
 
   return (
-    <div ref={wrapRef} className="h-full w-full" onDrop={onDrop} onDragOver={(e) => e.preventDefault()}>
+    <div className="h-full w-full" onDrop={onDrop} onDragOver={(e) => e.preventDefault()}>
       <ReactFlow
-        nodes={nodes}
-        edges={edges}
+        nodes={rfNodes}
+        edges={rfEdges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onNodeDragStop={(_, n) => moveClass(n.id, n.position.x, n.position.y)}
+        onNodesDelete={(deleted) => deleted.forEach((n) => deleteClass(n.id))}
+        onEdgesDelete={(deleted) => deleted.forEach((ed) => deleteRel(ed.id))}
         onNodeClick={(_, n) => select({ kind: "class", id: n.id })}
         onEdgeClick={(_, ed) => select({ kind: "rel", id: ed.id })}
         onPaneClick={() => select(null)}
         connectionMode={ConnectionMode.Loose}
         proOptions={{ hideAttribution: true }}
-        minZoom={0.25}
+        minZoom={0.2}
         maxZoom={2.5}
         fitView
         fitViewOptions={{ padding: 0.3, maxZoom: 1 }}
-        defaultEdgeOptions={{ type: "relEdge" }}
       >
         <Background variant={BackgroundVariant.Dots} gap={26} size={1.4} color="var(--z-700)" />
         <Controls className="!border-zinc-700 !bg-zinc-900 [&_button]:!border-zinc-700 [&_button]:!bg-zinc-900 [&_button]:!fill-zinc-300 [&_button:hover]:!bg-zinc-800" />

@@ -15,8 +15,6 @@ export function AppShell() {
   const [problemsOpen, setProblemsOpen] = useState(false);
   const [scoreOpen, setScoreOpen] = useState(false);
   const loadProblem = useDiagram((s) => s.loadProblem);
-  const problemTitle = useDiagram((s) => s.problemTitle);
-  const practiceId = useDiagram((s) => s.practice?.id ?? "");
 
   // Seed with a sample problem on first mount if the canvas is empty.
   useEffect(() => {
@@ -31,7 +29,7 @@ export function AppShell() {
         <Palette />
         <div className="relative min-w-0 flex-1">
           <PracticeBar />
-          <DiagramCanvas key={problemTitle + "|" + practiceId} />
+          <DiagramCanvas />
         </div>
         <RightPanel />
       </div>
