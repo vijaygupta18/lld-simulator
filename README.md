@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/hero.svg" alt="ClassForge — the LLD Interview Studio" width="840" />
+
 # ClassForge
 
 ### The LLD Interview Studio
@@ -13,6 +15,8 @@
 [![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E)](#license)
 
+### [▶ Live demo](https://lld-simulator-zeta.vercel.app/)
+
 *100% client-side · no backend · deploys anywhere static · sister project to [SystemForge](https://github.com/vijaygupta18)*
 
 </div>
@@ -22,6 +26,12 @@
 ## Why
 
 Low-level design interviews ask you to turn a vague prompt — *"design a parking lot"* — into a clean class model: the right classes, the right relationships, the right patterns. **ClassForge is the practice ground.** Build the diagram visually, see it become idiomatic code, and measure your solution against a verified reference — the same loop SystemForge gives to system design.
+
+<div align="center">
+
+<img src="assets/pipeline.svg" alt="Draw diagram → Validate → Generate code → Practice &amp; score" width="920" />
+
+</div>
 
 ---
 

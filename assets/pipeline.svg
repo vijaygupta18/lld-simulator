@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 150" width="1200" height="150" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#141118"/><stop offset="1" stop-color="#0f0d13"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="150" rx="16" fill="url(#pbg)"/>
+  <rect x="1" y="1" width="1198" height="148" rx="16" fill="none" stroke="#2a2633" stroke-width="1.5"/>
+
+  <!-- connector lines -->
+  <g stroke="#2f2b3a" stroke-width="2">
+    <line x1="248" y1="75" x2="360" y2="75"/>
+    <line x1="560" y1="75" x2="672" y2="75"/>
+    <line x1="872" y1="75" x2="984" y2="75"/>
+  </g>
+  <!-- flowing dots -->
+  <g fill="#22d3ee">
+    <circle r="3.5"><animateMotion path="M248 75 L360 75" dur="1.4s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="1.4s" repeatCount="indefinite"/></circle>
+    <circle r="3.5"><animateMotion path="M560 75 L672 75" dur="1.4s" begin="0.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="1.4s" begin="0.5s" repeatCount="indefinite"/></circle>
+    <circle r="3.5"><animateMotion path="M872 75 L984 75" dur="1.4s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="1.4s" begin="1s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- step 1: Draw -->
+  <g transform="translate(40 45)">
+    <rect width="208" height="60" rx="12" fill="#1a171f" stroke="#8f7df2" stroke-width="1.5"/>
+    <rect x="0" y="0" width="208" height="60" rx="12" fill="#8f7df2" opacity="0"><animate attributeName="opacity" values="0;0.10;0" dur="4.2s" begin="0s" repeatCount="indefinite"/></rect>
+    <g transform="translate(20 20)" stroke="#8f7df2" stroke-width="2" fill="none" stroke-linejoin="round"><rect x="0" y="0" width="20" height="7" rx="2"/><rect x="0" y="12" width="9" height="8" rx="2"/><rect x="12" y="12" width="8" height="8" rx="2"/></g>
+    <text x="56" y="30" font-size="15" font-weight="800" fill="#f2ede6">Draw diagram</text>
+    <text x="56" y="47" font-size="11.5" fill="#9a929c">classes &#183; interfaces &#183; enums</text>
+  </g>
+
+  <!-- step 2: Validate -->
+  <g transform="translate(352 45)">
+    <rect width="208" height="60" rx="12" fill="#1a171f" stroke="#e3a94e" stroke-width="1.5"/>
+    <rect width="208" height="60" rx="12" fill="#e3a94e" opacity="0"><animate attributeName="opacity" values="0;0.10;0" dur="4.2s" begin="0.6s" repeatCount="indefinite"/></rect>
+    <path d="M22 24 l6 6 l12 -13" transform="translate(0 6)" stroke="#e3a94e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="56" y="30" font-size="15" font-weight="800" fill="#f2ede6">Validate</text>
+    <text x="56" y="47" font-size="11.5" fill="#9a929c">catches design mistakes</text>
+  </g>
+
+  <!-- step 3: Generate -->
+  <g transform="translate(664 45)">
+    <rect width="208" height="60" rx="12" fill="#1a171f" stroke="#22d3ee" stroke-width="1.5"/>
+    <rect width="208" height="60" rx="12" fill="#22d3ee" opacity="0"><animate attributeName="opacity" values="0;0.12;0" dur="4.2s" begin="1.2s" repeatCount="indefinite"/></rect>
+    <g transform="translate(18 22)" stroke="#22d3ee" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 L2 9 L8 16"/><path d="M20 2 L26 9 L20 16"/></g>
+    <text x="56" y="30" font-size="15" font-weight="800" fill="#f2ede6">Generate code</text>
+    <g font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">
+      <text x="56" y="47" fill="#9a929c">Java Py TS JS C++ C#</text>
+    </g>
+  </g>
+
+  <!-- step 4: Score -->
+  <g transform="translate(976 45)">
+    <rect width="184" height="60" rx="12" fill="#1a171f" stroke="#52c793" stroke-width="1.5"/>
+    <rect width="184" height="60" rx="12" fill="#52c793" opacity="0"><animate attributeName="opacity" values="0;0.10;0" dur="4.2s" begin="1.8s" repeatCount="indefinite"/></rect>
+    <g transform="translate(18 18)" stroke="#52c793" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 h12 v6 a6 6 0 0 1 -12 0 z"/><path d="M18 4 h4 a2 2 0 0 1 0 6 h-2"/><path d="M12 14 v5 M8 22 h8"/></g>
+    <text x="52" y="30" font-size="15" font-weight="800" fill="#f2ede6">Practice &amp; score</text>
+    <text x="52" y="47" font-size="11.5" fill="#9a929c">vs. reference solution</text>
+  </g>
+</svg>

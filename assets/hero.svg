@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141118"/>
+      <stop offset="1" stop-color="#0d0b12"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.4" fill="#2a2633"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="18" fill="url(#dots)" opacity="0.5"/>
+  <rect x="1" y="1" width="1198" height="358" rx="18" fill="none" stroke="#2a2633" stroke-width="1.5"/>
+  <ellipse cx="930" cy="150" rx="360" ry="240" fill="url(#glow)"/>
+
+  <!-- LEFT: brand + copy -->
+  <g opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.1s" fill="freeze"/>
+    <animateTransform attributeName="transform" type="translate" from="-18 0" to="0 0" dur="0.7s" begin="0.1s" fill="freeze"/>
+
+    <rect x="64" y="66" width="46" height="46" rx="12" fill="url(#logo)"/>
+    <g stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round">
+      <rect x="76" y="78" width="22" height="8" rx="2"/>
+      <rect x="76" y="92" width="9" height="9" rx="2"/>
+      <rect x="90" y="92" width="8" height="9" rx="2"/>
+    </g>
+    <text x="124" y="92" font-size="34" font-weight="800" fill="#f2ede6" letter-spacing="-0.5">ClassForge</text>
+    <text x="126" y="112" font-size="12" font-weight="700" letter-spacing="3" fill="#8b8494">L L D &#160; S T U D I O</text>
+
+    <text x="64" y="176" font-size="40" font-weight="800" fill="#f2ede6" letter-spacing="-1">Draw it. <tspan fill="url(#cyan)">Generate it.</tspan></text>
+    <text x="64" y="216" font-size="40" font-weight="800" fill="#f2ede6" letter-spacing="-1">Practice it.</text>
+
+    <text x="66" y="252" font-size="15.5" fill="#9a929c">Design UML class diagrams on a canvas, generate idiomatic code in</text>
+    <text x="66" y="274" font-size="15.5" fill="#9a929c">6 languages, and practice 18 classic LLD interview problems.</text>
+
+    <!-- badges -->
+    <g font-size="12" font-weight="700">
+      <g><rect x="64" y="296" width="86" height="26" rx="13" fill="#1c1924" stroke="#2f2b3a"/><text x="107" y="313" fill="#c9c2cf" text-anchor="middle">React Flow</text></g>
+      <g><rect x="158" y="296" width="70" height="26" rx="13" fill="#1c1924" stroke="#2f2b3a"/><text x="193" y="313" fill="#c9c2cf" text-anchor="middle">Next.js</text></g>
+      <g><rect x="236" y="296" width="92" height="26" rx="13" fill="#1c1924" stroke="#2f2b3a"/><text x="282" y="313" fill="#c9c2cf" text-anchor="middle">TypeScript</text></g>
+      <g><rect x="336" y="296" width="64" height="26" rx="13" fill="#0f2b30" stroke="#22d3ee" stroke-opacity="0.5"/><text x="368" y="313" fill="#67e8f9" text-anchor="middle">MIT</text></g>
+    </g>
+  </g>
+
+  <!-- RIGHT: animated class diagram -->
+  <g transform="translate(720 54)">
+    <!-- connectors (drawn first, behind boxes) -->
+    <g stroke="#5b5666" stroke-width="2" fill="none">
+      <path d="M120 70 L120 122" stroke-dasharray="60" stroke-dashoffset="60">
+        <animate attributeName="stroke-dashoffset" from="60" to="0" dur="0.5s" begin="1.15s" fill="freeze"/>
+      </path>
+      <path d="M120 190 L120 236" stroke-dasharray="60" stroke-dashoffset="60">
+        <animate attributeName="stroke-dashoffset" from="60" to="0" dur="0.5s" begin="1.7s" fill="freeze"/>
+      </path>
+      <path d="M260 96 L206 158" stroke-dasharray="90" stroke-dashoffset="90">
+        <animate attributeName="stroke-dashoffset" from="90" to="0" dur="0.5s" begin="1.9s" fill="freeze"/>
+      </path>
+    </g>
+    <!-- inheritance triangle at top box -->
+    <path d="M120 122 l-7 12 l14 0 z" fill="#141118" stroke="#5b5666" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="1.55s" fill="freeze"/>
+    </path>
+    <!-- composition diamond -->
+    <path d="M120 236 l-7 9 l7 9 l7 -9 z" fill="#5b5666" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="2.1s" fill="freeze"/>
+    </path>
+
+    <!-- flow dot along an edge -->
+    <circle r="3.5" fill="#22d3ee" opacity="0">
+      <animate attributeName="opacity" from="0" to="0.9" dur="0.3s" begin="2.4s" fill="freeze"/>
+      <animateMotion path="M120 70 L120 236" dur="2.2s" begin="2.4s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Box: User -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="0.75s" fill="freeze"/>
+      <rect x="60" y="14" width="120" height="56" rx="9" fill="#1a171f" stroke="#8f7df2" stroke-width="1.5"/>
+      <rect x="60" y="14" width="120" height="22" rx="9" fill="#241f2e"/>
+      <text x="120" y="29" font-size="12.5" font-weight="800" fill="#f2ede6" text-anchor="middle">User</text>
+      <text x="70" y="50" font-size="10.5" font-family="ui-monospace, monospace" fill="#a99af6">- id: long</text>
+      <text x="70" y="63" font-size="10.5" font-family="ui-monospace, monospace" fill="#9a929c">+ placeOrder()</text>
+    </g>
+
+    <!-- Box: Order (interface-ish accent) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="1.3s" fill="freeze"/>
+      <rect x="60" y="124" width="120" height="60" rx="9" fill="#1a171f" stroke="#37c7b4" stroke-width="1.5"/>
+      <rect x="60" y="124" width="120" height="22" rx="9" fill="#241f2e"/>
+      <text x="120" y="139" font-size="12.5" font-weight="800" fill="#f2ede6" text-anchor="middle">Order</text>
+      <text x="70" y="160" font-size="10.5" font-family="ui-monospace, monospace" fill="#37c7b4">- total: double</text>
+      <text x="70" y="174" font-size="10.5" font-family="ui-monospace, monospace" fill="#9a929c">+ addItem()</text>
+    </g>
+
+    <!-- Box: Payment (right) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="1.55s" fill="freeze"/>
+      <rect x="212" y="52" width="118" height="48" rx="9" fill="#1a171f" stroke="#e3a94e" stroke-width="1.5"/>
+      <rect x="212" y="52" width="118" height="22" rx="9" fill="#241f2e"/>
+      <text x="271" y="67" font-size="11.5" font-style="italic" font-weight="800" fill="#f2ede6" text-anchor="middle">«Payable»</text>
+      <text x="222" y="90" font-size="10.5" font-family="ui-monospace, monospace" fill="#9a929c">+ pay()</text>
+    </g>
+
+    <!-- Box: Item -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="2.1s" fill="freeze"/>
+      <rect x="60" y="238" width="120" height="52" rx="9" fill="#1a171f" stroke="#62c08e" stroke-width="1.5"/>
+      <rect x="60" y="238" width="120" height="22" rx="9" fill="#241f2e"/>
+      <text x="120" y="253" font-size="12.5" font-weight="800" fill="#f2ede6" text-anchor="middle">LineItem</text>
+      <text x="70" y="274" font-size="10.5" font-family="ui-monospace, monospace" fill="#9a929c">- qty: int</text>
+    </g>
+
+    <!-- generated-code chip -->
+    <g opacity="0" transform="translate(240 150)">
+      <animate attributeName="opacity" from="0" to="1" dur="0.6s" begin="2.5s" fill="freeze"/>
+      <rect x="0" y="0" width="150" height="118" rx="9" fill="#0f0d13" stroke="#2f2b3a"/>
+      <circle cx="14" cy="14" r="3" fill="#f0616b"/><circle cx="26" cy="14" r="3" fill="#e3a94e"/><circle cx="38" cy="14" r="3" fill="#52c793"/>
+      <g font-family="ui-monospace, monospace" font-size="9">
+        <text x="12" y="42" fill="#8f7df2">class <tspan fill="#f2ede6">Order</tspan> {</text>
+        <text x="12" y="58" fill="#37c7b4">  List&lt;Item&gt; <tspan fill="#c9c2cf">items;</tspan></text>
+        <text x="12" y="74" fill="#e3a94e">  double <tspan fill="#c9c2cf">getTotal()</tspan></text>
+        <text x="12" y="90" fill="#9a929c">    { ... }</text>
+        <text x="12" y="106" fill="#8f7df2">}</text>
+      </g>
+    </g>
+  </g>
+</svg>
