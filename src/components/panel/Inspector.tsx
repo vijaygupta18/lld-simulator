@@ -113,19 +113,23 @@ function ClassInspector({ c }: { c: ClassModel }) {
           onAdd={() => update(c.id, { attrs: [...c.attrs, { vis: "-", name: "field", type: "String", def: "", static: false, final: false }] })}
         >
           {c.attrs.map((a, i) => (
-            <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2">
-              <div className="flex gap-1.5">
+            <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5">
+              <div className="flex items-center gap-1.5">
                 <VisSelect value={a.vis} onChange={(v) => setAttr(i, { vis: v })} />
-                <input className={`${inputCls} font-mono`} placeholder="name" value={a.name} onChange={(e) => setAttr(i, { name: e.target.value })} />
-                <input className={`${inputCls} font-mono`} placeholder="type" value={a.type} onChange={(e) => setAttr(i, { type: e.target.value })} />
-              </div>
-              <div className="flex gap-1.5">
-                <input className={`${inputCls} font-mono`} placeholder="default" value={a.def} onChange={(e) => setAttr(i, { def: e.target.value })} />
-                <Chip active={a.static} onClick={() => setAttr(i, { static: !a.static })}>S</Chip>
-                <Chip active={a.final} onClick={() => setAttr(i, { final: !a.final })}>F</Chip>
+                <input className={`${inputCls} min-w-0 flex-1 font-mono`} placeholder="name" value={a.name} onChange={(e) => setAttr(i, { name: e.target.value })} />
                 <IconBtn onClick={() => update(c.id, { attrs: c.attrs.filter((_, j) => j !== i) })}>
                   <X className="size-4" />
                 </IconBtn>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <input className={`${inputCls} min-w-0 flex-1 font-mono`} placeholder="type (String, int, List…)" value={a.type} onChange={(e) => setAttr(i, { type: e.target.value })} />
+                <input className={`${inputCls} w-24 shrink-0 font-mono`} placeholder="= default" value={a.def} onChange={(e) => setAttr(i, { def: e.target.value })} />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Chip active={a.static} onClick={() => setAttr(i, { static: !a.static })} title="static">S</Chip>
+                <span className="mr-1.5 text-[11px] text-zinc-500">static</span>
+                <Chip active={a.final} onClick={() => setAttr(i, { final: !a.final })} title="final">F</Chip>
+                <span className="text-[11px] text-zinc-500">final</span>
               </div>
             </div>
           ))}
@@ -137,19 +141,20 @@ function ClassInspector({ c }: { c: ClassModel }) {
         onAdd={() => update(c.id, { methods: [...c.methods, { vis: "+", name: "method", params: "", ret: "void", static: false, abstract: false }] })}
       >
         {c.methods.map((m, i) => (
-          <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2">
-            <div className="flex gap-1.5">
+          <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5">
+            <div className="flex items-center gap-1.5">
               <VisSelect value={m.vis} onChange={(v) => setMethod(i, { vis: v })} />
-              <input className={`${inputCls} font-mono`} placeholder="name" value={m.name} onChange={(e) => setMethod(i, { name: e.target.value })} />
-              <input className={`${inputCls} font-mono`} placeholder="params" value={m.params} onChange={(e) => setMethod(i, { params: e.target.value })} />
-            </div>
-            <div className="flex gap-1.5">
-              <input className={`${inputCls} font-mono`} placeholder="return" value={m.ret} onChange={(e) => setMethod(i, { ret: e.target.value })} />
-              <Chip active={m.static} onClick={() => setMethod(i, { static: !m.static, abstract: false })}>S</Chip>
-              <Chip active={m.abstract} onClick={() => setMethod(i, { abstract: !m.abstract, static: false })}>A</Chip>
+              <input className={`${inputCls} min-w-0 flex-1 font-mono`} placeholder="method name" value={m.name} onChange={(e) => setMethod(i, { name: e.target.value })} />
               <IconBtn onClick={() => update(c.id, { methods: c.methods.filter((_, j) => j !== i) })}>
                 <X className="size-4" />
               </IconBtn>
+            </div>
+            <input className={`${inputCls} font-mono`} placeholder="parameters — e.g. int id, String name" value={m.params} onChange={(e) => setMethod(i, { params: e.target.value })} />
+            <div className="flex items-center gap-1.5">
+              <span className="shrink-0 text-[11px] font-medium text-zinc-500">returns</span>
+              <input className={`${inputCls} min-w-0 flex-1 font-mono`} placeholder="void" value={m.ret} onChange={(e) => setMethod(i, { ret: e.target.value })} />
+              <Chip active={m.static} onClick={() => setMethod(i, { static: !m.static, abstract: false })} title="static">S</Chip>
+              <Chip active={m.abstract} onClick={() => setMethod(i, { abstract: !m.abstract, static: false })} title="abstract">A</Chip>
             </div>
           </div>
         ))}
@@ -267,10 +272,11 @@ function VisSelect({ value, onChange }: { value: Visibility; onChange: (v: Visib
   );
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ active, onClick, title, children }: { active: boolean; onClick: () => void; title?: string; children: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
+      title={title}
       className={`h-8 w-8 shrink-0 rounded-md border text-[11px] font-extrabold transition ${active ? "border-cyan-500 bg-cyan-600 text-white" : "border-zinc-700 bg-zinc-900 text-zinc-400"}`}
     >
       {children}
