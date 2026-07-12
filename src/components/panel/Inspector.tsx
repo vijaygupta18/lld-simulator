@@ -264,7 +264,12 @@ function Section({ title, onAdd, children }: { title: string; onAdd: () => void;
 
 function VisSelect({ value, onChange }: { value: Visibility; onChange: (v: Visibility) => void }) {
   return (
-    <select className={`${inputCls} w-12 shrink-0 text-center`} value={value} onChange={(e) => onChange(e.target.value as Visibility)}>
+    <select
+      title="visibility"
+      value={value}
+      onChange={(e) => onChange(e.target.value as Visibility)}
+      className="h-8 w-9 shrink-0 cursor-pointer appearance-none rounded-md border border-zinc-700 bg-zinc-900 text-center text-[13px] font-bold leading-none text-zinc-200 outline-none focus:border-cyan-500"
+    >
       {VIS.map((v) => (
         <option key={v} value={v}>{v}</option>
       ))}
