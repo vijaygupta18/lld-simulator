@@ -50,7 +50,7 @@ export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems:
   const btn = "inline-flex h-8 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-[13px] font-medium text-zinc-200 transition hover:bg-zinc-800";
 
   return (
-    <header className="flex flex-wrap items-center gap-2.5 border-b border-zinc-800 bg-zinc-950/80 px-4 py-2.5 backdrop-blur">
+    <header className="relative z-30 flex flex-wrap items-center gap-2.5 border-b border-zinc-800 bg-zinc-950/80 px-4 py-2.5 backdrop-blur">
       <div className="flex items-center gap-2.5">
         <div className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-cyan-700 shadow-lg shadow-cyan-500/25">
           <Boxes className="size-[18px] text-white" />
@@ -75,7 +75,7 @@ export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems:
           <Download className="size-4" /> Export <ChevronDown className="size-3.5 opacity-70" />
         </button>
         {exportOpen && (
-          <div className="absolute left-0 top-9 z-40 w-44 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 py-1 shadow-xl">
+          <div className="absolute left-0 top-9 z-50 w-44 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 py-1 shadow-xl">
             {([
               { icon: ImageIcon, label: "PNG image", fn: exportPng },
               { icon: FileCode, label: "SVG vector", fn: exportSvg },
