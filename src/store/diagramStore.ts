@@ -37,6 +37,8 @@ export interface Sticky {
   id: string;
   x: number;
   y: number;
+  w: number;
+  h: number;
   text: string;
   color: string;
 }
@@ -213,7 +215,7 @@ export const useDiagram = create<DiagramStore>()(
 
       addSticky: (x, y) =>
         set((st) => {
-          const s: Sticky = { id: nid("s"), x, y, text: "", color: "#facc15" };
+          const s: Sticky = { id: nid("s"), x, y, w: 210, h: 150, text: "", color: "#fde047" };
           const tabs = withActive(st.tabs, st.activeId, (t) => ({ stickies: [...(t.stickies ?? []), s] }));
           return tabs ? { tabs, selected: null, _idc: idc } : {};
         }),

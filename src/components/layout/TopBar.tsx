@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Boxes, Coffee, FolderOpen, Sparkles, Trash2, Trophy, Download, Upload, Image as ImageIcon, Braces, FileCode, ChevronDown } from "lucide-react";
 import { useDiagram, useActive } from "@/store/diagramStore";
 import { PROBLEMS } from "@/data/problems";
-import { exportPng, exportSvg, exportJson, readImport } from "@/lib/exportCanvas";
+import { exportPng, exportSvg, exportJson, readImport, type ExportResult } from "@/lib/exportCanvas";
 
 export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems: () => void; onScore: () => void; onSupport: () => void }) {
   const loadProblem = useDiagram((s) => s.loadProblem);
@@ -12,15 +12,39 @@ export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems:
   const loadDiagram = useDiagram((s) => s.loadDiagram);
   const practice = useActive((t) => t.practice);
   const [exportOpen, setExportOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    const h = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setExportOpen(false);
+    };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [exportOpen]);
+
+  const flash = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2800);
+  };
+
+  const doExport = async (fn: () => ExportResult | Promise<ExportResult>) => {
+    setExportOpen(false);
+    const r = await fn();
+    flash(r.msg);
+  };
 
   const onImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     const res = await readImport(file);
-    if (res.ok && res.data) loadDiagram(res.data);
-    else alert(res.error ?? "Import failed.");
+    if (res.ok && res.data) {
+      loadDiagram(res.data);
+      flash("Loaded " + (res.data.problemTitle || res.data.label || "diagram"));
+    } else flash(res.error ?? "Import failed.");
   };
 
   const btn = "inline-flex h-8 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-[13px] font-medium text-zinc-200 transition hover:bg-zinc-800";
@@ -46,8 +70,8 @@ export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems:
         <Sparkles className="size-4" /> Sample
       </button>
 
-      <div className="relative">
-        <button onClick={() => setExportOpen((o) => !o)} onBlur={() => setTimeout(() => setExportOpen(false), 150)} className={btn}>
+      <div className="relative" ref={menuRef}>
+        <button onClick={() => setExportOpen((o) => !o)} className={btn}>
           <Download className="size-4" /> Export <ChevronDown className="size-3.5 opacity-70" />
         </button>
         {exportOpen && (
@@ -56,15 +80,10 @@ export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems:
               { icon: ImageIcon, label: "PNG image", fn: exportPng },
               { icon: FileCode, label: "SVG vector", fn: exportSvg },
               { icon: Braces, label: "JSON (reloadable)", fn: exportJson },
-            ] as { icon: typeof ImageIcon; label: string; fn: () => void | Promise<boolean> }[]).map((o) => (
+            ] as { icon: typeof ImageIcon; label: string; fn: () => ExportResult | Promise<ExportResult> }[]).map((o) => (
               <button
                 key={o.label}
-                onMouseDown={async (e) => {
-                  e.preventDefault();
-                  setExportOpen(false);
-                  const r = await o.fn();
-                  if (r === false) alert("Nothing to export yet — add some classes to the canvas first.");
-                }}
+                onClick={() => doExport(o.fn)}
                 className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12.5px] text-zinc-300 hover:bg-zinc-800"
               >
                 <o.icon className="size-4 text-zinc-500" /> {o.label}
@@ -97,6 +116,12 @@ export function TopBar({ onOpenProblems, onScore, onSupport }: { onOpenProblems:
       >
         <Coffee className="size-4" /> Buy me a coffee
       </button>
+
+      {toast && (
+        <div className="fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-[13px] font-medium text-zinc-100 shadow-2xl">
+          {toast}
+        </div>
+      )}
     </header>
   );
 }

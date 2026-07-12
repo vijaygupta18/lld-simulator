@@ -53,18 +53,33 @@ async function renderImage(kind: "png" | "svg"): Promise<string | null> {
   return kind === "png" ? toPng(el, opts) : toSvg(el, opts);
 }
 
-export async function exportPng(): Promise<boolean> {
-  const url = await renderImage("png");
-  if (!url) return false;
-  triggerDownload(url, `${slug()}.png`);
-  return true;
+export interface ExportResult {
+  ok: boolean;
+  msg: string;
 }
 
-export async function exportSvg(): Promise<boolean> {
-  const url = await renderImage("svg");
-  if (!url) return false;
-  triggerDownload(url, `${slug()}.svg`);
-  return true;
+export async function exportPng(): Promise<ExportResult> {
+  try {
+    const url = await renderImage("png");
+    if (!url) return { ok: false, msg: "Add some classes to the canvas first." };
+    const name = `${slug()}.png`;
+    triggerDownload(url, name);
+    return { ok: true, msg: `Saved ${name}` };
+  } catch (e) {
+    return { ok: false, msg: "PNG export failed: " + (e as Error).message };
+  }
+}
+
+export async function exportSvg(): Promise<ExportResult> {
+  try {
+    const url = await renderImage("svg");
+    if (!url) return { ok: false, msg: "Add some classes to the canvas first." };
+    const name = `${slug()}.svg`;
+    triggerDownload(url, name);
+    return { ok: true, msg: `Saved ${name}` };
+  } catch (e) {
+    return { ok: false, msg: "SVG export failed: " + (e as Error).message };
+  }
 }
 
 export interface DiagramFile {
@@ -77,21 +92,28 @@ export interface DiagramFile {
   rels: Relationship[];
 }
 
-export function exportJson(): void {
-  const t = getActiveTab();
-  const file: DiagramFile = {
-    schemaVersion: 1,
-    app: "classforge",
-    label: t.label,
-    problemTitle: t.problemTitle,
-    pkg: t.pkg,
-    classes: t.classes,
-    rels: t.rels,
-  };
-  const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  triggerDownload(url, `${slug()}.classforge.json`);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export function exportJson(): ExportResult {
+  try {
+    const t = getActiveTab();
+    if (!t.classes.length) return { ok: false, msg: "Nothing to export — the canvas is empty." };
+    const file: DiagramFile = {
+      schemaVersion: 1,
+      app: "classforge",
+      label: t.label,
+      problemTitle: t.problemTitle,
+      pkg: t.pkg,
+      classes: t.classes,
+      rels: t.rels,
+    };
+    const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const name = `${slug()}.classforge.json`;
+    triggerDownload(url, name);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return { ok: true, msg: `Saved ${name}` };
+  } catch (e) {
+    return { ok: false, msg: "JSON export failed: " + (e as Error).message };
+  }
 }
 
 export interface ImportResult {

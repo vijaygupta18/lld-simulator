@@ -67,7 +67,8 @@ function Flow() {
       const stickyNodes: Node[] = (stickies ?? []).map((s) => {
         const ex = byId.get(s.id);
         const data = s as unknown as Record<string, unknown>;
-        return ex ? { ...ex, data } : ({ id: s.id, type: "stickyNode", position: { x: s.x, y: s.y }, data } as Node);
+        const style = { width: s.w ?? 210, height: s.h ?? 150 };
+        return ex ? { ...ex, data, style } : ({ id: s.id, type: "stickyNode", position: { x: s.x, y: s.y }, data, style } as Node);
       });
       return [...stickyNodes, ...classNodes];
     });
