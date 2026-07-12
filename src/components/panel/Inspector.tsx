@@ -121,15 +121,11 @@ function ClassInspector({ c }: { c: ClassModel }) {
                   <X className="size-4" />
                 </IconBtn>
               </div>
-              <div className="flex items-center gap-1.5">
-                <input className={`${inputCls} min-w-0 flex-1 font-mono`} placeholder="type (String, int, List…)" value={a.type} onChange={(e) => setAttr(i, { type: e.target.value })} />
-                <input className={`${inputCls} w-24 shrink-0 font-mono`} placeholder="= default" value={a.def} onChange={(e) => setAttr(i, { def: e.target.value })} />
-              </div>
-              <div className="flex items-center gap-1.5">
+              <input className={`${inputCls} font-mono`} placeholder="type — e.g. String, int, List…" value={a.type} onChange={(e) => setAttr(i, { type: e.target.value })} />
+              <div className="flex items-center gap-2">
+                <input className={`${inputCls} min-w-0 flex-1 font-mono`} placeholder="= default value (optional)" value={a.def} onChange={(e) => setAttr(i, { def: e.target.value })} />
                 <Chip active={a.static} onClick={() => setAttr(i, { static: !a.static })} title="static">S</Chip>
-                <span className="mr-1.5 text-[11px] text-zinc-500">static</span>
                 <Chip active={a.final} onClick={() => setAttr(i, { final: !a.final })} title="final">F</Chip>
-                <span className="text-[11px] text-zinc-500">final</span>
               </div>
             </div>
           ))}
