@@ -37,6 +37,51 @@ interface TypeRef {
 const lower = (s: string): string => (s ? s[0].toLowerCase() + s.slice(1) : "obj");
 const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
+// ---- C++ helpers ----
+const cppMap: Record<string, string> = {
+  String: "std::string", string: "std::string", int: "int", Integer: "int", long: "long", Long: "long",
+  short: "short", byte: "char", double: "double", Double: "double", float: "float", Float: "float",
+  boolean: "bool", Boolean: "bool", void: "void", char: "char", Object: "std::any", List: "std::vector",
+  Map: "std::map", Set: "std::set",
+};
+const cppB = (t: string): string => cppMap[t] || t || "auto";
+const cppT = (f: GenField): string => (f.many ? "std::vector<" + cppB(f.base) + ">" : cppB(f.base));
+function cppParams(raw: string): string {
+  if (!raw || !raw.trim()) return "";
+  return raw
+    .split(",")
+    .map((p) => {
+      const t = p.trim().split(/\s+/);
+      return t.length >= 2 ? cppB(t.slice(0, -1).join(" ")) + " " + t[t.length - 1] : cppB(t[0]);
+    })
+    .join(", ");
+}
+
+// ---- JavaScript helpers ----
+const jsName = (f: GenField): string => (f.vis === "-" ? "#" + f.name : f.vis === "#" ? "_" + f.name : f.name);
+function jsDefault(f: GenField): string {
+  if (f.many) return "[]";
+  const t = f.base;
+  if (["int", "long", "double", "float", "Integer", "Long", "Double", "Float", "short", "byte"].includes(t)) return "0";
+  if (t === "boolean" || t === "Boolean") return "false";
+  if (t === "String" || t === "string" || t === "char") return '""';
+  return "null";
+}
+const jsRetDefault = (t: string): string => {
+  if (["int", "long", "double", "float", "Integer", "Long", "Double", "Float"].includes(t)) return "0";
+  if (t === "boolean" || t === "Boolean") return "false";
+  if (t === "String" || t === "string") return '""';
+  return "null";
+};
+function paramNames(raw: string): string {
+  if (!raw || !raw.trim()) return "";
+  return raw
+    .split(",")
+    .map((p) => p.trim().split(/\s+/).pop() as string)
+    .filter(Boolean)
+    .join(", ");
+}
+
 function isMany(m: string): boolean {
   if (!m) return false;
   if (m.indexOf("*") >= 0) return true;
@@ -546,6 +591,100 @@ export function generate(d: Diagram, lang: Lang, opts: CodeGenOptions): string {
     return head + d.classes.map(genCsClass).join("\n\n");
   };
 
+  // ---------------- C++ ----------------
+  const genCppClass = (c: ClassModel): string => {
+    if (c.stereotype === "enum") {
+      return (
+        doc(c.note, "", "cpp") +
+        "enum class " + c.name + " {\n    " + (c.enumVals.length ? c.enumVals.join(",\n    ") : "") + "\n};"
+      );
+    }
+    const gen = c.generics
+      ? "template <" + c.generics.split(",").map((g) => "typename " + g.trim().split(/\s+/)[0]).join(", ") + ">\n"
+      : "";
+    const parents = parentsOf(c);
+    const bases = parents.map((p) => "public " + p.target.name);
+    const isIface = c.stereotype === "interface";
+    const fields = fieldsOf(c);
+    const pub: string[] = [], prot: string[] = [], priv: string[] = [];
+    const put = (vis: string, line: string) => (vis === "+" ? pub : vis === "#" ? prot : priv).push(line);
+    if (isIface) pub.push("virtual ~" + c.name + "() = default;");
+    fields.forEach((f) => put(f.vis, (f.static ? "static " : "") + cppT(f) + " " + f.name + (f.def ? " = " + f.def : "") + ";"));
+    const inst = fields.filter((f) => !f.static);
+    if (!isIface) {
+      if (c.ctors.length) c.ctors.forEach((k) => pub.push(c.name + "(" + cppParams(k.params) + ");"));
+      else if (opts.ctor && inst.length) pub.push(c.name + "(" + inst.map((f) => cppT(f) + " " + f.name).join(", ") + ");");
+    }
+    c.methods.forEach((m) => {
+      const ret = cppB(m.ret), params = cppParams(m.params);
+      if (isIface || m.abstract) put(m.vis, "virtual " + ret + " " + m.name + "(" + params + ") = 0;");
+      else
+        put(
+          m.vis,
+          (m.static ? "static " : parents.length ? "virtual " : "") + ret + " " + m.name + "(" + params + ") {\n        // TODO" +
+            ((m.ret || "void") !== "void" ? "\n        return {};" : "") + "\n    }"
+        );
+    });
+    const section = (label: string, lines: string[]) =>
+      lines.length ? label + ":\n" + lines.map((l) => "    " + l).join("\n") + "\n" : "";
+    const body = section("public", pub) + section("protected", prot) + section("private", priv);
+    return doc(c.note, "", "cpp") + gen + "class " + c.name + (bases.length ? " : " + bases.join(", ") : "") + " {\n" + body + "};";
+  };
+  const genCpp = (): string => {
+    const inc = new Set<string>();
+    d.classes.forEach((c) =>
+      fieldsOf(c).forEach((f) => {
+        const t = cppT(f);
+        if (t.includes("std::string")) inc.add("string");
+        if (t.includes("std::vector")) inc.add("vector");
+        if (t.includes("std::map")) inc.add("map");
+        if (t.includes("std::set")) inc.add("set");
+        if (t.includes("std::any")) inc.add("any");
+      })
+    );
+    const header = [...inc].sort().map((h) => "#include <" + h + ">").join("\n");
+    return (header ? header + "\n\n" : "") + d.classes.map(genCppClass).join("\n\n");
+  };
+
+  // ---------------- JavaScript ----------------
+  const genJsClass = (c: ClassModel): string => {
+    if (c.stereotype === "enum") {
+      const vals = c.enumVals.length ? c.enumVals.map((v) => '  ' + v + ': "' + v + '"').join(",\n") : "";
+      return doc(c.note, "", "js") + "export const " + c.name + " = Object.freeze({\n" + vals + "\n});";
+    }
+    const parents = parentsOf(c);
+    const ext = parents.length ? parents[0].target.name : "";
+    const others = parents.slice(1).map((p) => p.target.name);
+    const isIface = c.stereotype === "interface";
+    const fields = fieldsOf(c);
+    const inst = fields.filter((f) => !f.static);
+    const B: string[] = [];
+    fields.filter((f) => f.static).forEach((f) => B.push("  static " + jsName(f) + " = " + (f.def || jsDefault(f)) + ";"));
+    inst.forEach((f) => B.push("  " + jsName(f) + " = " + (f.def || jsDefault(f)) + ";"));
+    if (!isIface && (c.ctors.length || (opts.ctor && inst.length))) {
+      const params = c.ctors.length ? paramNames(c.ctors[0].params) : inst.map((f) => f.name).join(", ");
+      B.push("");
+      B.push("  constructor(" + params + ") {");
+      if (ext) B.push("    super();");
+      if (!c.ctors.length) inst.forEach((f) => B.push("    this." + jsName(f) + " = " + f.name + ";"));
+      else B.push("    // TODO");
+      B.push("  }");
+    }
+    c.methods.forEach((m) => {
+      B.push("");
+      B.push("  " + (m.static ? "static " : "") + m.name + "(" + paramNames(m.params) + ") {");
+      if (isIface || m.abstract) B.push('    throw new Error("Not implemented");');
+      else {
+        B.push("    // TODO");
+        if ((m.ret || "void") !== "void") B.push("    return " + jsRetDefault(m.ret) + ";");
+      }
+      B.push("  }");
+    });
+    const cmt = others.length ? " // implements " + others.join(", ") : "";
+    return doc(c.note, "", "js") + "export class " + c.name + (ext ? " extends " + ext : "") + cmt + " {\n" + B.join("\n") + "\n}";
+  };
+  const genJs = (): string => d.classes.map(genJsClass).join("\n\n");
+
   // ---------------- dispatch ----------------
   switch (lang) {
     case "java":
@@ -556,5 +695,9 @@ export function generate(d: Diagram, lang: Lang, opts: CodeGenOptions): string {
       return genTs();
     case "csharp":
       return genCs();
+    case "cpp":
+      return genCpp();
+    case "javascript":
+      return genJs();
   }
 }

@@ -9,7 +9,7 @@ export type RelType =
   | "aggregation"
   | "association"
   | "dependency";
-export type Lang = "java" | "python" | "typescript" | "csharp";
+export type Lang = "java" | "python" | "typescript" | "csharp" | "cpp" | "javascript";
 
 export interface Attribute {
   vis: Visibility;

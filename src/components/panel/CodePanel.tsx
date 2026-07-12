@@ -10,6 +10,8 @@ const LANGS: { id: Lang; label: string; file: string }[] = [
   { id: "java", label: "Java", file: "Model.java" },
   { id: "python", label: "Python", file: "model.py" },
   { id: "typescript", label: "TypeScript", file: "model.ts" },
+  { id: "javascript", label: "JavaScript", file: "model.js" },
+  { id: "cpp", label: "C++", file: "model.cpp" },
   { id: "csharp", label: "C#", file: "Model.cs" },
 ];
 
